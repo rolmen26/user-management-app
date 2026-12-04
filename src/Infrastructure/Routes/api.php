@@ -1,0 +1,29 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use UserManagement\Infrastructure\Http\Controllers\Auth\LoginController;
+use UserManagement\Infrastructure\Http\Controllers\Auth\LogoutController;
+use UserManagement\Infrastructure\Http\Controllers\Users\UnblockUserController;
+use UserManagement\Infrastructure\Http\Middleware\AuthenticateWithSessionToken;
+use UserManagement\Infrastructure\Http\Middleware\RequireAdmin;
+
+Route::middleware('api')
+    ->prefix('api/v1')
+    ->group(function (): void {
+        // Públicas (con límite de intentos).
+        Route::prefix('auth')->group(function (): void {
+            Route::post('/login', LoginController::class)->middleware('throttle:auth-login');
+        });
+
+        // Autenticadas.
+        Route::middleware(AuthenticateWithSessionToken::class)->group(function (): void {
+            Route::post('/auth/logout', LogoutController::class);
+
+            // Solo administradores.
+            Route::middleware(RequireAdmin::class)->group(function (): void {
+                Route::prefix('/users/{userId}')->whereNumber('userId')->group(function (): void {
+                    Route::post('/unblock', UnblockUserController::class);
+                });
+            });
+        });
+    });
