@@ -17,6 +17,7 @@ use UserManagement\Infrastructure\Http\Controllers\Persons\UpdatePersonControlle
 use UserManagement\Infrastructure\Http\Controllers\Users\CreateUserController;
 use UserManagement\Infrastructure\Http\Controllers\Users\DeleteUserController;
 use UserManagement\Infrastructure\Http\Controllers\Users\GetUserController;
+use UserManagement\Infrastructure\Http\Controllers\Users\ImportUsersController;
 use UserManagement\Infrastructure\Http\Controllers\Users\ListUsersController;
 use UserManagement\Infrastructure\Http\Controllers\Users\RevokeUserSessionsController;
 use UserManagement\Infrastructure\Http\Controllers\Users\UnblockUserController;
@@ -51,6 +52,7 @@ Route::middleware('api')
 
                 Route::get('/users', ListUsersController::class);
                 Route::post('/users', CreateUserController::class);
+                Route::post('/users/import', ImportUsersController::class);
 
                 Route::prefix('/users/{userId}')->whereNumber('userId')->group(function (): void {
                     Route::patch('/', UpdateUserController::class);
