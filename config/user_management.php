@@ -31,6 +31,9 @@ return [
         'ttl_minutes' => (int) env('USER_MANAGEMENT_PASSWORD_RESET_TTL_MINUTES', 30),
     ],
 
+    // Zona horaria para agrupar indicadores por día en el dashboard.
+    'report_timezone' => env('USER_MANAGEMENT_REPORT_TIMEZONE', 'America/Guayaquil'),
+
     // URL del frontend usada en el enlace del correo de recuperación.
     'frontend_url' => env('APP_URL', 'http://localhost:8000'),
 

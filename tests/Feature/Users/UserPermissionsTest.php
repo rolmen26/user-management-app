@@ -23,6 +23,7 @@ class UserPermissionsTest extends ApiTestCase
         $this->asUser($user);
 
         $this->getJson(self::API.'/users')->assertForbidden();
+        $this->getJson(self::API.'/dashboard/metrics')->assertForbidden();
         $this->postJson(self::API."/users/{$other->id}/unblock")->assertForbidden();
         $this->patchJson(self::API."/users/{$other->id}", ['names' => 'Intruso'])->assertForbidden();
         $this->deleteJson(self::API."/users/{$other->id}")->assertForbidden();
@@ -102,6 +103,16 @@ class UserPermissionsTest extends ApiTestCase
             ->assertJsonPath('data.revoked_sessions', 1);
 
         $this->getJson(self::API.'/me', $userSession)->assertUnauthorized()->assertJsonPath('error.code', 'SESSION_REVOKED');
+    }
+
+    public function test_menu_depends_on_the_role(): void
+    {
+        $userMenu = $this->asUser($this->commonUser())->getJson(self::API.'/me/menu')->assertOk()->json('data.*.path');
+        $adminMenu = $this->withHeaders($this->bearer($this->tokenFor($this->admin())))->getJson(self::API.'/me/menu')->json('data.*.path');
+
+        $this->assertSame(['/welcome', '/profile'], $userMenu);
+        $this->assertContains('/users', $adminMenu);
+        $this->assertContains('/dashboard', $adminMenu);
     }
 
     public function test_audit_logs_never_contain_secrets(): void

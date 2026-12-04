@@ -5,6 +5,8 @@ use UserManagement\Infrastructure\Http\Controllers\Auth\ForgotPasswordController
 use UserManagement\Infrastructure\Http\Controllers\Auth\LoginController;
 use UserManagement\Infrastructure\Http\Controllers\Auth\LogoutController;
 use UserManagement\Infrastructure\Http\Controllers\Auth\ResetPasswordController;
+use UserManagement\Infrastructure\Http\Controllers\Dashboard\GetDashboardMetricsController;
+use UserManagement\Infrastructure\Http\Controllers\Me\GetMenuController;
 use UserManagement\Infrastructure\Http\Controllers\Me\GetProfileController;
 use UserManagement\Infrastructure\Http\Controllers\Me\UpdateProfileController;
 use UserManagement\Infrastructure\Http\Controllers\Persons\CreatePersonController;
@@ -38,12 +40,15 @@ Route::middleware('api')
 
             Route::get('/me', GetProfileController::class);
             Route::patch('/me', UpdateProfileController::class);
+            Route::get('/me/menu', GetMenuController::class);
 
             // El dueño puede ver su propio registro; el caso de uso lo valida.
             Route::get('/users/{userId}', GetUserController::class)->whereNumber('userId');
 
             // Solo administradores.
             Route::middleware(RequireAdmin::class)->group(function (): void {
+                Route::get('/dashboard/metrics', GetDashboardMetricsController::class);
+
                 Route::get('/users', ListUsersController::class);
                 Route::post('/users', CreateUserController::class);
 
