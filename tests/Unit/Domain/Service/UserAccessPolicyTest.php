@@ -82,6 +82,22 @@ class UserAccessPolicyTest extends TestCase
         $this->policy->ensureCanView($this->actor(6, RoleName::USER), 5);
     }
 
+    public function test_person_without_account_is_managed_only_by_admins(): void
+    {
+        $this->policy->ensureCanEditPerson($this->actor(1, RoleName::ADMIN), null, ['identification']);
+
+        $this->expectException(ActionNotAllowed::class);
+        $this->policy->ensureCanEditPerson($this->actor(2, RoleName::USER), null, ['names']);
+    }
+
+    public function test_person_with_account_follows_the_user_rules(): void
+    {
+        $this->policy->ensureCanEditPerson($this->actor(1, RoleName::ADMIN), $this->user(2, RoleName::USER), ['identification']);
+
+        $this->expectException(ActionNotAllowed::class);
+        $this->policy->ensureCanEditPerson($this->actor(1, RoleName::ADMIN), $this->user(2, RoleName::ADMIN), ['names']);
+    }
+
     private function actor(int $id, RoleName $role): Actor
     {
         return new Actor($id, [$role]);

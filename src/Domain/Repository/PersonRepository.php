@@ -13,6 +13,11 @@ interface PersonRepository
     public function findById(int $id): ?Person;
 
     /**
+     * Obtiene la persona bloqueando su fila (FOR UPDATE).
+     */
+    public function lockById(int $id): ?Person;
+
+    /**
      * Obtiene por identificación una persona no eliminada, bloqueando su fila.
      */
     public function lockByIdentification(Identification $identification): ?Person;

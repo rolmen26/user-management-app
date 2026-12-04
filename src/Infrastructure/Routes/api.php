@@ -7,6 +7,11 @@ use UserManagement\Infrastructure\Http\Controllers\Auth\LogoutController;
 use UserManagement\Infrastructure\Http\Controllers\Auth\ResetPasswordController;
 use UserManagement\Infrastructure\Http\Controllers\Me\GetProfileController;
 use UserManagement\Infrastructure\Http\Controllers\Me\UpdateProfileController;
+use UserManagement\Infrastructure\Http\Controllers\Persons\CreatePersonController;
+use UserManagement\Infrastructure\Http\Controllers\Persons\DeletePersonController;
+use UserManagement\Infrastructure\Http\Controllers\Persons\GetPersonController;
+use UserManagement\Infrastructure\Http\Controllers\Persons\ListPersonsController;
+use UserManagement\Infrastructure\Http\Controllers\Persons\UpdatePersonController;
 use UserManagement\Infrastructure\Http\Controllers\Users\CreateUserController;
 use UserManagement\Infrastructure\Http\Controllers\Users\DeleteUserController;
 use UserManagement\Infrastructure\Http\Controllers\Users\GetUserController;
@@ -47,6 +52,15 @@ Route::middleware('api')
                     Route::delete('/', DeleteUserController::class);
                     Route::post('/unblock', UnblockUserController::class);
                     Route::post('/sessions/revoke', RevokeUserSessionsController::class);
+                });
+
+                Route::get('/persons', ListPersonsController::class);
+                Route::post('/persons', CreatePersonController::class);
+
+                Route::prefix('/persons/{personId}')->whereNumber('personId')->group(function (): void {
+                    Route::get('/', GetPersonController::class);
+                    Route::patch('/', UpdatePersonController::class);
+                    Route::delete('/', DeletePersonController::class);
                 });
             });
         });

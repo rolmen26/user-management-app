@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Database\Factories\PersonModelFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -35,6 +36,11 @@ class PersonModel extends Model
             'birth_date' => 'immutable_date',
             'deleted_at' => 'immutable_datetime',
         ];
+    }
+
+    public function user(): HasOne
+    {
+        return $this->hasOne(UserModel::class, 'person_id');
     }
 
     protected static function newFactory(): PersonModelFactory

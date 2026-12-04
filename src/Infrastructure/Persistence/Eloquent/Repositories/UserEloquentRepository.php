@@ -66,6 +66,13 @@ final class UserEloquentRepository implements UserRepository
         return UserModel::withTrashed()->where('person_id', $personId)->exists();
     }
 
+    public function findByPersonId(int $personId): ?User
+    {
+        $model = UserModel::query()->with('roles')->where('person_id', $personId)->first();
+
+        return $model ? $this->toDomain($model) : null;
+    }
+
     public function save(User $user): User
     {
         return $this->translatingUniqueViolations(

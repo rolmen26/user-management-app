@@ -74,6 +74,24 @@ final class UserAccessPolicy
     }
 
     /**
+     * Valida que el actor pueda editar los campos de una persona, con o sin cuenta.
+     *
+     * @param  list<string>  $requestedFields
+     *
+     * @throws ActionNotAllowed
+     */
+    public function ensureCanEditPerson(Actor $actor, ?User $account, array $requestedFields): void
+    {
+        if ($account === null) {
+            $this->ensureIsAdmin($actor);
+
+            return;
+        }
+
+        $this->ensureCanEdit($actor, $account, $requestedFields);
+    }
+
+    /**
      * Valida que un admin pueda gestionar a un usuario común que no sea él mismo.
      *
      * @throws ActionNotAllowed

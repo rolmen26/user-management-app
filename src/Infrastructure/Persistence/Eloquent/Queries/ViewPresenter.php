@@ -31,6 +31,26 @@ final class ViewPresenter
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
+    public static function person(PersonModel $person): array
+    {
+        $user = $person->user;
+
+        return [
+            ...self::personData($person),
+            'created_at' => self::date($person->created_at),
+            'account' => $user === null ? null : [
+                'id' => $user->id,
+                'username' => $user->username,
+                'email' => $user->email,
+                'status' => $user->status->value,
+                'roles' => self::roles($user),
+            ],
+        ];
+    }
+
     public static function date(?DateTimeInterface $value): ?string
     {
         return $value?->format(DateTimeInterface::ATOM);

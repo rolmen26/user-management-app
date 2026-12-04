@@ -33,6 +33,11 @@ interface UserRepository
     public function personHasAccount(int $personId): bool;
 
     /**
+     * Obtiene la cuenta no eliminada de la persona.
+     */
+    public function findByPersonId(int $personId): ?User;
+
+    /**
      * Guarda el usuario y sus roles.
      */
     public function save(User $user): User;

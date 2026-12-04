@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Psr\Log\LoggerInterface;
 use UserManagement\Application\Config\SecuritySettings;
+use UserManagement\Application\Query\PersonQuery;
 use UserManagement\Application\Query\UserQuery;
 use UserManagement\Domain\Interfaces\AuditLogger;
 use UserManagement\Domain\Interfaces\AuthEventRecorder;
@@ -26,6 +27,7 @@ use UserManagement\Domain\Session\SessionLifetime;
 use UserManagement\Infrastructure\Audit\EloquentAuditLogger;
 use UserManagement\Infrastructure\Audit\EloquentAuthEventRecorder;
 use UserManagement\Infrastructure\Mail\MailPasswordResetNotifier;
+use UserManagement\Infrastructure\Persistence\Eloquent\Queries\EloquentPersonQuery;
 use UserManagement\Infrastructure\Persistence\Eloquent\Queries\EloquentUserQuery;
 use UserManagement\Infrastructure\Persistence\Eloquent\Repositories\PasswordResetTokenEloquentRepository;
 use UserManagement\Infrastructure\Persistence\Eloquent\Repositories\PersonEloquentRepository;
@@ -90,6 +92,7 @@ class UserManagementServiceProvider extends ServiceProvider
     private function registerQueries(): void
     {
         $this->app->bind(UserQuery::class, EloquentUserQuery::class);
+        $this->app->bind(PersonQuery::class, EloquentPersonQuery::class);
     }
 
     private function registerAdapters(): void

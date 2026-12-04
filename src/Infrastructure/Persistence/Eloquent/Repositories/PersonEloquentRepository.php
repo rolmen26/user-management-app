@@ -24,6 +24,13 @@ final class PersonEloquentRepository implements PersonRepository
         return $model ? $this->toDomain($model) : null;
     }
 
+    public function lockById(int $id): ?Person
+    {
+        $model = PersonModel::query()->whereKey($id)->lockForUpdate()->first();
+
+        return $model ? $this->toDomain($model) : null;
+    }
+
     public function lockByIdentification(Identification $identification): ?Person
     {
         $model = PersonModel::query()->where('identification', $identification->value)->lockForUpdate()->first();
