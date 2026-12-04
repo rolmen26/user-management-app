@@ -3,6 +3,8 @@
 namespace UserManagement\Infrastructure\Persistence\Eloquent\Models;
 
 use Carbon\CarbonImmutable;
+use DateTimeInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use UserManagement\Domain\Session\SessionEndReason;
 
@@ -32,6 +34,14 @@ class UserSessionModel extends Model
     ];
 
     protected $hidden = ['token_hash'];
+
+    /**
+     * Sesiones abiertas y no vencidas.
+     */
+    public function scopeActive(Builder $query, DateTimeInterface $now): void
+    {
+        $query->whereNull('ended_at')->where('expires_at', '>', $now);
+    }
 
     protected function casts(): array
     {

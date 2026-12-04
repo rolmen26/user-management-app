@@ -3,7 +3,15 @@
 use Illuminate\Support\Facades\Route;
 use UserManagement\Infrastructure\Http\Controllers\Auth\LoginController;
 use UserManagement\Infrastructure\Http\Controllers\Auth\LogoutController;
+use UserManagement\Infrastructure\Http\Controllers\Me\GetProfileController;
+use UserManagement\Infrastructure\Http\Controllers\Me\UpdateProfileController;
+use UserManagement\Infrastructure\Http\Controllers\Users\CreateUserController;
+use UserManagement\Infrastructure\Http\Controllers\Users\DeleteUserController;
+use UserManagement\Infrastructure\Http\Controllers\Users\GetUserController;
+use UserManagement\Infrastructure\Http\Controllers\Users\ListUsersController;
+use UserManagement\Infrastructure\Http\Controllers\Users\RevokeUserSessionsController;
 use UserManagement\Infrastructure\Http\Controllers\Users\UnblockUserController;
+use UserManagement\Infrastructure\Http\Controllers\Users\UpdateUserController;
 use UserManagement\Infrastructure\Http\Middleware\AuthenticateWithSessionToken;
 use UserManagement\Infrastructure\Http\Middleware\RequireAdmin;
 
@@ -19,10 +27,22 @@ Route::middleware('api')
         Route::middleware(AuthenticateWithSessionToken::class)->group(function (): void {
             Route::post('/auth/logout', LogoutController::class);
 
+            Route::get('/me', GetProfileController::class);
+            Route::patch('/me', UpdateProfileController::class);
+
+            // El dueño puede ver su propio registro; el caso de uso lo valida.
+            Route::get('/users/{userId}', GetUserController::class)->whereNumber('userId');
+
             // Solo administradores.
             Route::middleware(RequireAdmin::class)->group(function (): void {
+                Route::get('/users', ListUsersController::class);
+                Route::post('/users', CreateUserController::class);
+
                 Route::prefix('/users/{userId}')->whereNumber('userId')->group(function (): void {
+                    Route::patch('/', UpdateUserController::class);
+                    Route::delete('/', DeleteUserController::class);
                     Route::post('/unblock', UnblockUserController::class);
+                    Route::post('/sessions/revoke', RevokeUserSessionsController::class);
                 });
             });
         });

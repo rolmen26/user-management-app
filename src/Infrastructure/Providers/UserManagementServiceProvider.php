@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use UserManagement\Application\Config\SecuritySettings;
+use UserManagement\Application\Query\UserQuery;
 use UserManagement\Domain\Interfaces\AuditLogger;
 use UserManagement\Domain\Interfaces\AuthEventRecorder;
 use UserManagement\Domain\Interfaces\PasswordHasher;
@@ -20,6 +21,7 @@ use UserManagement\Domain\Repository\UserRepository;
 use UserManagement\Domain\Session\SessionLifetime;
 use UserManagement\Infrastructure\Audit\EloquentAuditLogger;
 use UserManagement\Infrastructure\Audit\EloquentAuthEventRecorder;
+use UserManagement\Infrastructure\Persistence\Eloquent\Queries\EloquentUserQuery;
 use UserManagement\Infrastructure\Persistence\Eloquent\Repositories\PersonEloquentRepository;
 use UserManagement\Infrastructure\Persistence\Eloquent\Repositories\SessionEloquentRepository;
 use UserManagement\Infrastructure\Persistence\Eloquent\Repositories\UserEloquentRepository;
@@ -41,6 +43,7 @@ class UserManagementServiceProvider extends ServiceProvider
         $this->registerShared();
         $this->registerSettings();
         $this->registerRepositories();
+        $this->registerQueries();
         $this->registerAdapters();
     }
 
@@ -73,6 +76,11 @@ class UserManagementServiceProvider extends ServiceProvider
         $this->app->singleton(UserRepository::class, UserEloquentRepository::class);
         $this->app->singleton(PersonRepository::class, PersonEloquentRepository::class);
         $this->app->singleton(SessionRepository::class, SessionEloquentRepository::class);
+    }
+
+    private function registerQueries(): void
+    {
+        $this->app->bind(UserQuery::class, EloquentUserQuery::class);
     }
 
     private function registerAdapters(): void

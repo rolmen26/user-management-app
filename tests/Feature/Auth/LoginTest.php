@@ -116,7 +116,7 @@ class LoginTest extends ApiTestCase
 
         $this->postJson(self::API.'/auth/logout', [], $headers)->assertNoContent();
 
-        $this->postJson(self::API.'/auth/logout', [], $headers)->assertUnauthorized()->assertJsonPath('error.code', 'SESSION_REVOKED');
+        $this->getJson(self::API.'/me', $headers)->assertUnauthorized()->assertJsonPath('error.code', 'SESSION_REVOKED');
         $this->assertDatabaseHas('auth_events', ['user_id' => $user->id, 'event' => AuthEventType::LOGOUT->value]);
     }
 
@@ -127,8 +127,20 @@ class LoginTest extends ApiTestCase
 
         CarbonImmutable::setTestNow(CarbonImmutable::now()->addMinutes(31));
 
-        $this->postJson(self::API.'/auth/logout', [], $headers)->assertUnauthorized()->assertJsonPath('error.code', 'SESSION_EXPIRED');
+        $this->getJson(self::API.'/me', $headers)->assertUnauthorized()->assertJsonPath('error.code', 'SESSION_EXPIRED');
         $this->assertDatabaseHas('auth_events', ['user_id' => $user->id, 'event' => AuthEventType::SESSION_EXPIRED->value]);
+    }
+
+    public function test_activity_keeps_the_session_alive(): void
+    {
+        $user = $this->commonUser();
+        $headers = $this->bearer($this->tokenFor($user));
+
+        CarbonImmutable::setTestNow(CarbonImmutable::now()->addMinutes(20));
+        $this->getJson(self::API.'/me', $headers)->assertOk();
+
+        CarbonImmutable::setTestNow(CarbonImmutable::now()->addMinutes(20));
+        $this->getJson(self::API.'/me', $headers)->assertOk();
     }
 
     protected function tearDown(): void

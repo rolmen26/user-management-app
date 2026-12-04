@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use UserManagement\Domain\User\UserStatus;
 
@@ -58,6 +59,11 @@ class UserModel extends Model
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(RoleModel::class, 'role_user', 'user_id', 'role_id');
+    }
+
+    public function sessions(): HasMany
+    {
+        return $this->hasMany(UserSessionModel::class, 'user_id');
     }
 
     protected static function newFactory(): UserModelFactory
