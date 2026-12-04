@@ -1,0 +1,130 @@
+
+   PASS  Tests\Unit\Domain\Audit\AuditChangesTest
+  ✓ redacts secrets
+  ✓ diff keeps only changed fields
+
+   PASS  Tests\Unit\Domain\Service\EmailLocalPartGeneratorTest
+  ✓ generates the local part from names with data set "ejemplo del enun… 0.01s
+  ✓ generates the local part from names with data set "tildes y eñes"
+  ✓ generates the local part from names with data set "un solo apellido"
+  ✓ generates the local part from names with data set "apellido con apóstrofe"
+  ✓ generates the local part from names with data set "espacios repetidos"
+
+   PASS  Tests\Unit\Domain\Service\UserAccessPolicyTest
+  ✓ admin can edit common user admin fields                              0.01s
+  ✓ admin cannot edit another admin
+  ✓ user cannot edit another user
+  ✓ user can edit own allowed fields
+  ✓ user cannot change own username or status
+  ✓ admin cannot manage itself or another admin
+  ✓ only owner or admin can view
+  ✓ person without account is managed only by admins
+  ✓ person with account follows the user rules
+
+   PASS  Tests\Unit\Domain\Session\SessionLifetimeTest
+  ✓ expires after idle time                                              0.01s
+  ✓ activity extends up to the absolute limit
+  ✓ ended session is not open
+
+   PASS  Tests\Unit\Domain\User\UserLockoutTest
+  ✓ blocks on the third consecutive failure                              0.01s
+  ✓ successful login resets the consecutive counter
+  ✓ unblock restores access
+  ✓ cannot unblock an active account
+  ✓ blocked status cannot be assigned manually
+
+   PASS  Tests\Unit\Domain\ValueObject\IdentificationTest
+  ✓ accepts the example from the specification                           0.01s
+  ✓ accepts three equal consecutive digits
+  ✓ rejects invalid identifications with data set "menos de 10 dígitos"
+  ✓ rejects invalid identifications with data set "más de 10 dígitos"
+  ✓ rejects invalid identifications with data set "con letras"
+  ✓ rejects invalid identifications with data set "cuatro iguales al inicio"
+  ✓ rejects invalid identifications with data set "cuatro iguales en medio"
+  ✓ rejects invalid identifications with data set "cuatro iguales al final"
+
+   PASS  Tests\Unit\Domain\ValueObject\PasswordTest
+  ✓ accepts password that meets the policy                               0.01s
+  ✓ rejects passwords that break the policy with data set "menos de 8"
+  ✓ rejects passwords that break the policy with data set "sin mayúscula"
+  ✓ rejects passwords that break the policy with data set "sin signo"
+  ✓ rejects passwords that break the policy with data set "con espacio"
+  ✓ never exposes the value when dumped
+
+   PASS  Tests\Unit\Domain\ValueObject\UsernameTest
+  ✓ accepts valid usernames with data set "mínimo 8"                     0.01s
+  ✓ accepts valid usernames with data set "máximo 20"
+  ✓ accepts valid usernames with data set "mayúscula al final"
+  ✓ rejects invalid usernames with data set "menos de 8"
+  ✓ rejects invalid usernames with data set "más de 20"
+  ✓ rejects invalid usernames with data set "sin mayúscula"
+  ✓ rejects invalid usernames with data set "sin número"
+  ✓ rejects invalid usernames with data set "con símbolo"
+  ✓ rejects invalid usernames with data set "con espacio"
+  ✓ comparison ignores case
+
+   PASS  Tests\Feature\Auth\LoginTest
+  ✓ logs in with email or username                                       0.58s
+  ✓ unknown account and wrong password get the same answer               0.14s
+  ✓ only one active session per user                                     0.15s
+  ✓ an expired session does not block a new login                        0.17s
+  ✓ blocks the account on the third consecutive failure                  0.20s
+  ✓ a successful login resets the consecutive counter                    0.18s
+  ✓ admin unblocks an account                                            0.21s
+  ✓ inactive accounts cannot log in                                      0.14s
+  ✓ logout revokes the token                                             0.17s
+  ✓ requests with an expired session are rejected                        0.18s
+  ✓ activity keeps the session alive                                     0.18s
+
+   PASS  Tests\Feature\Auth\PasswordResetTest
+  ✓ answers the same whether the account exists or not                   0.16s
+  ✓ the token is single use and revokes open sessions                    0.22s
+  ✓ the token expires                                                    0.13s
+  ✓ only the latest token is valid                                       0.17s
+  ✓ the new password must follow the policy                              0.14s
+
+   PASS  Tests\Feature\Integration\ConcurrencyGuaranteesTest
+  ✓ concurrent email generation is serialized and gets a suffix          0.44s
+  ✓ the database rejects a second open session for the same user         0.11s
+  ✓ the repository translates the race into a domain error               0.11s
+
+   PASS  Tests\Feature\Persons\PersonsTest
+  ✓ admin creates a person without account                               0.17s
+  ✓ rejects duplicated or invalid identification                         0.21s
+  ✓ an account can be created later for an existing person               0.21s
+  ✓ list is paginated filtered and sorted on the server                  0.27s
+  ✓ admin updates a person and the change is audited                     0.19s
+  ✓ cannot take an identification from another person                    0.20s
+  ✓ the person of another admin cannot be modified                       0.17s
+  ✓ admin edits only its own allowed person data                         0.19s
+  ✓ deleting requires no active account                                  0.23s
+  ✓ a person can be deleted after its account                            0.19s
+  ✓ common users cannot use person endpoints                             0.19s
+
+   PASS  Tests\Feature\Users\ImportUsersTest
+  ✓ imports rows reports errors and does not duplicate on reprocess      0.24s
+  ✓ rejects files with missing columns                                   0.15s
+  ✓ only admins can import                                               0.14s
+
+   PASS  Tests\Feature\Users\UserDuplicatesTest
+  ✓ generates the email and adds a numeric suffix when it exists         0.23s
+  ✓ rejects a duplicated identification                                  0.18s
+  ✓ rejects a duplicated username ignoring case                          0.22s
+  ✓ reports every invalid field                                          0.15s
+  ✓ list is paginated filtered and sorted on the server                  0.26s
+
+   PASS  Tests\Feature\Users\UserPermissionsTest
+  ✓ requests without a token are rejected                                0.11s
+  ✓ common user cannot access admin endpoints                            0.19s
+  ✓ user can view only its own record                                    0.17s
+  ✓ user edits only its allowed data                                     0.24s
+  ✓ changing own password requires the current one                       0.16s
+  ✓ admin manages common users                                           0.21s
+  ✓ admin cannot modify other admins or itself                           0.21s
+  ✓ admin revokes sessions of a user                                     0.19s
+  ✓ menu depends on the role                                             0.19s
+  ✓ audit logs never contain secrets                                     0.17s
+
+  Tests:    96 passed (305 assertions)
+  Duration: 9.73s
+

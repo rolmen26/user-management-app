@@ -1,0 +1,60 @@
+===== CON índice auth_events(user_id, event, occurred_at)
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.054..0.056 rows=1 loops=1)
+   Buffers: shared hit=8
+   ->  Index Scan Backward using auth_events_user_id_event_occurred_at_index on auth_events (actual time=0.054..0.054 rows=1 loops=1)
+         Index Cond: ((user_id = 25000) AND ((event)::text = 'LOGIN_FAILED'::text))
+         Buffers: shared hit=8
+ Planning:
+   Buffers: shared hit=141
+ Planning Time: 0.755 ms
+ Execution Time: 0.081 ms
+(9 rows)
+
+BEGIN
+DROP INDEX
+===== SIN el índice
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=4.745..4.747 rows=1 loops=1)
+   Buffers: shared hit=691
+   ->  Sort (actual time=4.745..4.746 rows=1 loops=1)
+         Sort Key: occurred_at DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=691
+         ->  Bitmap Heap Scan on auth_events (actual time=2.876..4.715 rows=1 loops=1)
+               Recheck Cond: ((event)::text = 'LOGIN_FAILED'::text)
+               Filter: (user_id = 25000)
+               Rows Removed by Filter: 49999
+               Heap Blocks: exact=558
+               Buffers: shared hit=688
+               ->  Bitmap Index Scan on auth_events_event_occurred_at_index (actual time=1.282..1.282 rows=50000 loops=1)
+                     Index Cond: ((event)::text = 'LOGIN_FAILED'::text)
+                     Buffers: shared hit=130
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.072 ms
+ Execution Time: 4.779 ms
+(19 rows)
+
+ROLLBACK
+===== Listado de usuarios (página 1, filtro por estado, orden por fecha)
+                                                           QUERY PLAN                                                            
+---------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.093..0.095 rows=15 loops=1)
+   ->  Incremental Sort (actual time=0.093..0.094 rows=15 loops=1)
+         Sort Key: u.created_at DESC, u.id
+         Presorted Key: u.created_at
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+         ->  Nested Loop (actual time=0.030..0.052 rows=16 loops=1)
+               ->  Index Scan Backward using users_status_created_at_index on users u (actual time=0.019..0.026 rows=16 loops=1)
+                     Index Cond: ((status)::text = 'BLOCKED'::text)
+                     Filter: (deleted_at IS NULL)
+               ->  Index Only Scan using persons_pkey on persons p (actual time=0.001..0.001 rows=1 loops=16)
+                     Index Cond: (id = u.person_id)
+                     Heap Fetches: 16
+ Planning Time: 1.007 ms
+ Execution Time: 0.130 ms
+(14 rows)
+

@@ -1,0 +1,14 @@
+$ scripts/concurrency-login.sh   # 5 logins simultáneos de CMendoza01
+      1 200
+      4 409
+
+$ scripts/concurrency-email.sh 8  # 8 altas simultáneas de 'Juan Alberto Piguave Loor'
+# (la BD sembrada ya tiene jpiguavel@ y jpiguavel1@)
+jpiguavel2@mail.com
+jpiguavel3@mail.com
+jpiguavel4@mail.com
+jpiguavel5@mail.com
+jpiguavel6@mail.com
+jpiguavel7@mail.com
+jpiguavel8@mail.com
+jpiguavel9@mail.com
