@@ -4,24 +4,30 @@ namespace UserManagement\Infrastructure\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\Mail\Mailer;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Psr\Log\LoggerInterface;
 use UserManagement\Application\Config\SecuritySettings;
 use UserManagement\Application\Query\UserQuery;
 use UserManagement\Domain\Interfaces\AuditLogger;
 use UserManagement\Domain\Interfaces\AuthEventRecorder;
 use UserManagement\Domain\Interfaces\PasswordHasher;
+use UserManagement\Domain\Interfaces\PasswordResetNotifier;
 use UserManagement\Domain\Interfaces\TokenGenerator;
 use UserManagement\Domain\Interfaces\UniqueEmailResolver;
+use UserManagement\Domain\Repository\PasswordResetTokenRepository;
 use UserManagement\Domain\Repository\PersonRepository;
 use UserManagement\Domain\Repository\SessionRepository;
 use UserManagement\Domain\Repository\UserRepository;
 use UserManagement\Domain\Session\SessionLifetime;
 use UserManagement\Infrastructure\Audit\EloquentAuditLogger;
 use UserManagement\Infrastructure\Audit\EloquentAuthEventRecorder;
+use UserManagement\Infrastructure\Mail\MailPasswordResetNotifier;
 use UserManagement\Infrastructure\Persistence\Eloquent\Queries\EloquentUserQuery;
+use UserManagement\Infrastructure\Persistence\Eloquent\Repositories\PasswordResetTokenEloquentRepository;
 use UserManagement\Infrastructure\Persistence\Eloquent\Repositories\PersonEloquentRepository;
 use UserManagement\Infrastructure\Persistence\Eloquent\Repositories\SessionEloquentRepository;
 use UserManagement\Infrastructure\Persistence\Eloquent\Repositories\UserEloquentRepository;
@@ -34,7 +40,7 @@ use UserManagement\Shared\Infrastructure\Persistence\LaravelTransactionManager;
 use UserManagement\Shared\Infrastructure\Time\SystemClock;
 
 /**
- * Registra dependencias, rutas y límites de solicitudes del módulo.
+ * Registra dependencias, rutas, vistas y límites de solicitudes del módulo.
  */
 class UserManagementServiceProvider extends ServiceProvider
 {
@@ -50,6 +56,7 @@ class UserManagementServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadRoutesFrom(__DIR__.'/../Routes/api.php');
+        $this->loadViewsFrom(__DIR__.'/../Resources/Views', 'user-management');
         $this->registerRateLimiters();
     }
 
@@ -63,6 +70,7 @@ class UserManagementServiceProvider extends ServiceProvider
     {
         $this->app->singleton(SecuritySettings::class, fn (Application $app) => new SecuritySettings(
             maxFailedAttempts: (int) config('user_management.max_failed_attempts'),
+            passwordResetTtlMinutes: (int) config('user_management.password_reset.ttl_minutes'),
             sessionLifetime: new SessionLifetime(
                 idleMinutes: (int) config('user_management.session.idle_minutes'),
                 absoluteMinutes: (int) config('user_management.session.absolute_minutes'),
@@ -76,6 +84,7 @@ class UserManagementServiceProvider extends ServiceProvider
         $this->app->singleton(UserRepository::class, UserEloquentRepository::class);
         $this->app->singleton(PersonRepository::class, PersonEloquentRepository::class);
         $this->app->singleton(SessionRepository::class, SessionEloquentRepository::class);
+        $this->app->singleton(PasswordResetTokenRepository::class, PasswordResetTokenEloquentRepository::class);
     }
 
     private function registerQueries(): void
@@ -94,6 +103,12 @@ class UserManagementServiceProvider extends ServiceProvider
             $app->make(ConnectionInterface::class),
             (string) config('user_management.email_domain'),
         ));
+
+        $this->app->bind(PasswordResetNotifier::class, fn (Application $app) => new MailPasswordResetNotifier(
+            $app->make(Mailer::class),
+            $app->make(LoggerInterface::class),
+            (string) config('user_management.frontend_url'),
+        ));
     }
 
     /**
@@ -105,5 +120,7 @@ class UserManagementServiceProvider extends ServiceProvider
             Limit::perMinute(10)->by('login-ip:'.$request->ip()),
             Limit::perMinute(5)->by('login-id:'.mb_strtolower((string) $request->input('identifier')).'|'.$request->ip()),
         ]);
+
+        RateLimiter::for('auth-password', fn (Request $request) => Limit::perMinute(5)->by('password:'.$request->ip()));
     }
 }

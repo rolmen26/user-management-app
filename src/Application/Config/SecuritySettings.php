@@ -11,6 +11,7 @@ final readonly class SecuritySettings
 {
     public function __construct(
         public int $maxFailedAttempts,
+        public int $passwordResetTtlMinutes,
         public SessionLifetime $sessionLifetime,
     ) {}
 }

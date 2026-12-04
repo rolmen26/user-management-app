@@ -1,8 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use UserManagement\Infrastructure\Http\Controllers\Auth\ForgotPasswordController;
 use UserManagement\Infrastructure\Http\Controllers\Auth\LoginController;
 use UserManagement\Infrastructure\Http\Controllers\Auth\LogoutController;
+use UserManagement\Infrastructure\Http\Controllers\Auth\ResetPasswordController;
 use UserManagement\Infrastructure\Http\Controllers\Me\GetProfileController;
 use UserManagement\Infrastructure\Http\Controllers\Me\UpdateProfileController;
 use UserManagement\Infrastructure\Http\Controllers\Users\CreateUserController;
@@ -21,6 +23,8 @@ Route::middleware('api')
         // Públicas (con límite de intentos).
         Route::prefix('auth')->group(function (): void {
             Route::post('/login', LoginController::class)->middleware('throttle:auth-login');
+            Route::post('/password/forgot', ForgotPasswordController::class)->middleware('throttle:auth-password');
+            Route::post('/password/reset', ResetPasswordController::class)->middleware('throttle:auth-password');
         });
 
         // Autenticadas.

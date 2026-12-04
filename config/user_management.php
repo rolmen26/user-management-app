@@ -26,4 +26,12 @@ return [
         'touch_interval_seconds' => 60,
     ],
 
+    'password_reset' => [
+        // Vigencia del token de recuperación de contraseña.
+        'ttl_minutes' => (int) env('USER_MANAGEMENT_PASSWORD_RESET_TTL_MINUTES', 30),
+    ],
+
+    // URL del frontend usada en el enlace del correo de recuperación.
+    'frontend_url' => env('APP_URL', 'http://localhost:8000'),
+
 ];
