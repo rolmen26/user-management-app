@@ -1,0 +1,70 @@
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile.dev
+            args:
+                UID: ${UID:-1000}
+                GID: ${GID:-1000}
+        image: user-management-app:dev
+        container_name: user-management-app
+        ports:
+            - "${APP_PORT:-8000}:8000"
+        extra_hosts:
+            - "host.docker.internal:host-gateway"
+        volumes:
+            - ./:/app
+        depends_on:
+            postgres:
+                condition: service_healthy
+        networks:
+            - user-management-network
+
+    vite:
+        image: node:24-alpine
+        container_name: user-management-vite
+        user: node
+        working_dir: /app
+        command: sh -c "npm install && npm run dev"
+        ports:
+            - "${VITE_PORT:-5173}:5173"
+        volumes:
+            - ./:/app
+        networks:
+            - user-management-network
+
+    postgres:
+        image: postgres:17-alpine
+        container_name: user-management-postgres
+        environment:
+            POSTGRES_DB: ${DB_DATABASE:-user_management}
+            POSTGRES_USER: ${DB_USERNAME:-laravel}
+            POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+            TZ: America/Guayaquil
+        ports:
+            - "${FORWARD_DB_PORT:-5432}:5432"
+        volumes:
+            - postgres-data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+        networks:
+            - user-management-network
+
+    mailer:
+        image: axllent/mailpit:latest
+        container_name: user-management-mailer
+        ports:
+            - "${FORWARD_MAILPIT_PORT:-1025}:1025"
+            - "${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025"
+        networks:
+            - user-management-network
+
+volumes:
+    postgres-data:
+
+networks:
+    user-management-network:
+        driver: bridge

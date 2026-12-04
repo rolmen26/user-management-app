@@ -1,0 +1,57 @@
+FROM dunglas/frankenphp:php8.4-alpine
+
+LABEL maintainer="Rommel" \
+      description="User Management - imagen de desarrollo (FrankenPHP + Xdebug)"
+
+ARG UID=1000
+ARG GID=1000
+
+ENV TZ=America/Guayaquil \
+    SERVER_PORT=8000 \
+    COMPOSER_NO_INTERACTION=1
+
+RUN apk add --no-cache \
+        bash \
+        git \
+        unzip \
+        tzdata \
+        postgresql-client \
+    && cp /usr/share/zoneinfo/${TZ} /etc/localtime \
+    && echo ${TZ} > /etc/timezone
+
+RUN install-php-extensions \
+        pdo_pgsql \
+        pdo_mysql \
+        pgsql \
+        zip \
+        bcmath \
+        intl \
+        gd \
+        exif \
+        pcntl \
+        redis \
+        xdebug
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+COPY ./etc/php/php.dev.ini $PHP_INI_DIR/conf.d/99-custom.ini
+COPY ./etc/php/xdebug.ini $PHP_INI_DIR/conf.d/docker-php-ext-xdebug.ini
+COPY ./etc/frankenphp/Caddyfile /etc/frankenphp/Caddyfile
+COPY ./etc/entrypoint/dev.sh /usr/local/bin/entrypoint
+
+# Usuario con el mismo UID/GID del host para evitar problemas de permisos en el volumen.
+RUN addgroup -g ${GID} laravel \
+    && adduser -u ${UID} -G laravel -s /bin/bash -D laravel \
+    && chmod +x /usr/local/bin/entrypoint \
+    && mkdir -p /app /data/caddy /config/caddy \
+    && chown -R laravel:laravel /app /data/caddy /config/caddy
+
+USER laravel
+
+WORKDIR /app
+
+EXPOSE 8000
+
+# El código se monta como volumen (ver docker-compose.yaml).
+ENTRYPOINT ["entrypoint"]
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]

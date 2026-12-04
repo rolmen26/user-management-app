@@ -1,0 +1,66 @@
+# Dependencias (se instalan dentro de la imagen)
+/node_modules
+/vendor
+
+# Entorno: en producción las variables se inyectan al contenedor
+.env
+.env.*
+!.env.example
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDE y editores
+.idea
+.vscode
+.zed
+.cursor
+.claude
+*.swp
+*.swo
+*~
+.editorconfig
+
+# Storage y caches de Laravel
+/storage/*.key
+/storage/pail
+/storage/logs/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/testing/*
+/storage/framework/views/*
+!/storage/**/.gitignore
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+/database/*.sqlite
+
+# Assets generados
+/public/hot
+/public/storage
+/public/build
+
+# Testing
+/tests
+/.phpunit.cache
+.phpunit.result.cache
+phpunit.xml
+
+# Docker
+docker-compose*.yml
+docker-compose*.yaml
+Dockerfile*
+.dockerignore
+
+# CI/CD
+.github
+.gitlab-ci.yml
+
+# Logs y otros
+*.log
+*.bak
+*.tmp
+*.md
+Thumbs.db
+.DS_Store
