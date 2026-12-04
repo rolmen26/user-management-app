@@ -2,6 +2,5 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Las rutas que no son de la API las resuelve la SPA de React.
+Route::view('/{path?}', 'spa')->where('path', '^(?!api/|up$).*$');
